@@ -16,6 +16,7 @@ body{margin:0;background:#0b0b0b;color:#c9c9c9;font:14px/1.4 "Helvetica Neue",He
  cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .s.swap.lit{background-image:url("/face/03.jpeg")}
 .s.f.lit{filter:brightness(1.35) saturate(1.25)}
+.s:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 .unk{opacity:.4;cursor:not-allowed!important}
 #info{color:#6d5f55;font-size:12px;margin:8px 4px}
 #dbg{margin:0 4px 20px;color:#6d5f55}
@@ -56,7 +57,7 @@ function fit(){const s=Math.min(1,(document.documentElement.clientWidth-16)/1337
 addEventListener("resize",fit);fit();
 for(const id in BOXES){const[x,y,w,h,kind]=BOXES[id];
  const d=document.createElement("div");
- d.className="s "+kind;d.dataset.id=id;
+ d.className="s "+kind;d.dataset.id=id;d.tabIndex=0;d.setAttribute("aria-label",id);
  d.style.left=x+"px";d.style.top=y+"px";d.style.width=w+"px";d.style.height=h+"px";
  d.style.backgroundPosition="-"+x+"px -"+y+"px";
  panel.appendChild(d);}
@@ -64,13 +65,20 @@ async function api(path,body){
   const r=await fetch(path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:undefined);
   return r.json();
 }
+const VAL={};                                  // last value sent per continuous control (0..1), keyboard base
+const isCont=c=>c.cc!==undefined&&(c.shape==="knob"||c.shape.startsWith("fader"));
+function sendVal(c,v){
+  v=clamp(v,0,1);VAL[c.id]=v;
+  const e=el(c);if(e)e.setAttribute("aria-valuenow",Math.round(v*127));
+  api("/press",{id:c.id,value:Math.round(v*127),hold_ms:330});
+}
 function act(c,ev){
   if(!c||!c.known)return;
-  if(c.cc!==undefined&&(c.shape==="knob"||c.shape.startsWith("fader"))){
-    const rc=ev.currentTarget?ev.currentTarget.getBoundingClientRect():null;
-    let v=64;
-    if(rc){v=c.shape==="fader-v"?1-(ev.clientY-rc.top)/rc.height:(ev.clientX-rc.left)/rc.width}
-    api("/press",{id:c.id,value:clamp(Math.round(v*127),0,127),hold_ms:300});
+  if(isCont(c)){
+    const rc=ev&&ev.currentTarget?ev.currentTarget.getBoundingClientRect():null;
+    let v=VAL[c.id]!==undefined?VAL[c.id]:0.5;
+    if(rc)v=c.shape==="fader-v"?1-(ev.clientY-rc.top)/rc.height:(ev.clientX-rc.left)/rc.width;
+    sendVal(c,v);
   }else if(c.note!==undefined)api("/press",{id:c.id,hold_ms:150});
   else api("/press",{id:c.id,value:127,hold_ms:200});
 }
@@ -84,6 +92,8 @@ async function init(){
     els[c.id]=e;
     e.title=c.id+(c.known?(" · ch"+c.channel+(c.note!==undefined?" note "+c.note:"")+(c.cc!==undefined?" cc "+c.cc:"")):" · no known MIDI number");
     if(!c.known)e.classList.add("unk");
+    e.setAttribute("role",isCont(c)?"slider":"button");
+    if(isCont(c)){e.setAttribute("aria-valuemin","0");e.setAttribute("aria-valuemax","127")}
   }
   UNKNOWN=ctl.filter(c=>!c.known).map(c=>c.id);
   panel.addEventListener("pointerdown",ev=>{
@@ -92,11 +102,32 @@ async function init(){
     const c=CTL[e.dataset.id];
     if(!c||!c.known)return;
     act(c,{currentTarget:e,clientX:ev.clientX,clientY:ev.clientY});
-    if(c.cc!==undefined&&(c.shape==="knob"||c.shape.startsWith("fader"))){
+    if(isCont(c)){
       const move=m=>act(c,{currentTarget:e,clientX:m.clientX,clientY:m.clientY});
       const up=()=>{window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",up)};
       window.addEventListener("pointermove",move);window.addEventListener("pointerup",up);
     }
+  });
+  // keyboard: Tab reaches every control; Enter/Space presses it; arrows move knobs and faders
+  panel.addEventListener("keydown",ev=>{
+    const e=ev.target.closest("[data-id]");
+    if(!e)return;
+    const c=CTL[e.dataset.id];
+    if(!c||!c.known)return;
+    const k=ev.key;
+    if(k==="Enter"||k===" "){ev.preventDefault();act(c,{currentTarget:e});return}
+    if(!isCont(c))return;
+    const step=ev.shiftKey?0.25:0.05;
+    let v=VAL[c.id]!==undefined?VAL[c.id]:0.5;
+    if(k==="ArrowRight"||k==="ArrowUp")v+=step;
+    else if(k==="ArrowLeft"||k==="ArrowDown")v-=step;
+    else if(k==="PageUp")v+=0.25;
+    else if(k==="PageDown")v-=0.25;
+    else if(k==="Home")v=0;
+    else if(k==="End")v=1;
+    else return;
+    ev.preventDefault();
+    sendVal(c,v);
   });
 }
 function fmt(m){return m.time+"  "+m.type.padEnd(15)+" ch"+m.channel+" #"+String(m.number).padStart(3)+" = "+String(m.value).padStart(3)+"  "+m.id}
@@ -106,7 +137,7 @@ async function poll(){
     const s=await api("/state"),lit=new Set(s.lit);
     for(const id in els)els[id].classList.toggle("lit",lit.has(id));
     logEl.textContent=s.messages.slice().reverse().map(fmt).join("\n")||"no messages yet";
-    info.textContent="MIDI out: "+s.port+" · unknown: "+(UNKNOWN.join(", ")||"none");
+    info.textContent="MIDI out: "+s.port+" · in: "+((s.listen||[]).length)+" · unknown: "+(UNKNOWN.join(", ")||"none");
   }catch(e){info.textContent="emulator not reachable"}busy=false}
   setTimeout(poll,100);
 }

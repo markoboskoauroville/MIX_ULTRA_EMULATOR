@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Hercules DJControl Mix Ultra emulator: virtual MIDI port + HTTP API + browser panel.
 
-python3 emulator.py [--port 8851] [--release note_off|note_on0]
-Only sends to its own virtual port "DJControl Mix Ultra (emulator)"; never opens the real unit.
+python3 emulator.py [--port 8851] [--release note_off|note_on0] [--no-in]
+Sends only to its own virtual port "DJControl Mix Ultra (emulator)"; listens (inputs only)
+on that port plus every connected MIDI port, so external presses light the panel.
 """
 import argparse
 import json
@@ -115,6 +116,8 @@ def main():
     ap.add_argument("--port", type=int, default=8851)
     ap.add_argument("--release", choices=("note_off", "note_on0"), default="note_off",
                     help="note_on0 = release as note_on velocity 0, like the real unit")
+    ap.add_argument("--no-in", action="store_true",
+                    help="do not listen on MIDI inputs (send only)")
     a = ap.parse_args()
     sys.stdout.reconfigure(line_buffering=True)
     signal.signal(signal.SIGTERM, signal.default_int_handler)   # kill/launchd stop = same clean exit as Ctrl-C
@@ -128,8 +131,15 @@ def main():
     except OSError as e:
         emu.close()
         sys.exit("cannot listen on %s:%d: %s" % (HOST, a.port, e))
+    listener = None
+    if not a.no_in:
+        try:
+            listener = core.attach_input(emu)
+        except Exception as e:
+            print("MIDI input listener not attached: %s" % e)
     unknown = emu.unknown_ids()
     print("Virtual MIDI port : %s" % core.PORT_NAME)
+    print("MIDI in           : %s" % (", ".join(listener.names) if listener else "off (--no-in)"))
     print("Panel             : http://%s:%d/" % (HOST, a.port))
     print("API               : http://%s:%d/controls  /state  (POST /press, /light)" % (HOST, a.port))
     print("Controls          : %d, no known MIDI number (never sent): %s" % (len(emu.controls), ", ".join(unknown) or "none"))
@@ -140,6 +150,8 @@ def main():
         print("\nstopping...")
     finally:
         srv.server_close()
+        if listener:
+            listener.close()
         emu.close()
         print("port closed.")
 

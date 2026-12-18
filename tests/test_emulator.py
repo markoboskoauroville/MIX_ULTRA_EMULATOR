@@ -2,6 +2,8 @@
  - FakePort (records messages): used for timing / light / error tests;
  - the real virtual CoreMIDI port, read back through a mido input in the same test
    (test_virtual_port_roundtrip); it is skipped with a clear reason if the port cannot be read back.
+MIDI receiving (handle_in + the input listener) is checked with direct message calls and
+fake input objects — no test opens a real input port.
 No test opens the real Mix Ultra (the only port opened is "DJControl Mix Ultra (emulator)")."""
 import json
 import sys
@@ -11,6 +13,8 @@ import unittest
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+import mido
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import core  # noqa: E402
@@ -125,6 +129,96 @@ class TestPress(Base):
         self.emu.close()
         self.assertEqual(self.port.sent[-1].type, "note_off")
         self.assertTrue(self.port.closed)
+
+
+class TestInput(Base):
+    """The other direction: presses arriving from outside light the panel."""
+
+    def test_inbound_note_lights_and_logs_then_clears(self):
+        self.emu.handle_in(mido.Message("note_on", channel=1, note=7, velocity=127), "test")
+        st = self.emu.state()
+        self.assertIn("A play", st["lit"])                 # ch2 note 7 = A play
+        self.assertEqual(st["messages"][-1]["id"], "A play")
+        self.assertEqual(st["messages"][-1]["port"], "test")
+        self.emu.handle_in(mido.Message("note_off", channel=1, note=7, velocity=0), "test")
+        self.assertNotIn("A play", self.emu.state()["lit"])
+
+    def test_held_note_stays_lit_until_note_off(self):
+        self.emu.handle_in(mido.Message("note_on", channel=1, note=7, velocity=127))
+        time.sleep(0.1)
+        self.assertIn("A play", self.emu.state()["lit"])   # beyond a short flash, while held
+        self.emu.handle_in(mido.Message("note_on", channel=1, note=7, velocity=0))
+        self.assertNotIn("A play", self.emu.state()["lit"])
+
+    def test_inbound_cc_flashes_the_knob(self):
+        self.emu.handle_in(mido.Message("control_change", channel=1, control=0, value=90), "test")
+        st = self.emu.state()
+        self.assertIn("A volume", st["lit"])
+        self.assertEqual(st["messages"][-1]["id"], "A volume")
+        time.sleep(core.IN_LIGHT_S + 0.1)
+        self.assertNotIn("A volume", self.emu.state()["lit"])
+
+    def test_echo_of_own_send_is_dropped(self):
+        def ons():
+            return [m["id"] for m in self.emu.state()["messages"]
+                    if m["type"] == "note_on" and m["id"] == "A play"]
+        self.emu.press("A play", hold_ms=30)               # note_on recorded in sent_recent
+        self.emu.handle_in(mido.Message("note_on", channel=1, note=7, velocity=127), "echo")
+        self.assertEqual(len(ons()), 1)                    # the echo added nothing
+        time.sleep(core.ECHO_WINDOW + 0.2)
+        self.emu.handle_in(mido.Message("note_on", channel=1, note=7, velocity=127), "test")
+        self.assertEqual(len(ons()), 2)                    # outside the window it counts again
+
+    def test_unmapped_event_is_logged_but_never_lights(self):
+        self.emu.handle_in(mido.Message("note_on", channel=8, note=100, velocity=127), "hw")
+        st = self.emu.state()
+        self.assertTrue(st["messages"][-1]["id"].startswith("(unmapped"))
+        self.assertEqual(st["lit"], [])
+
+    def test_other_message_types_are_ignored(self):
+        self.emu.handle_in(mido.Message("pitchwheel", channel=1, pitch=0), "test")
+        self.assertEqual(self.emu.state()["messages"], [])
+
+
+class TestListener(Base):
+    def test_fake_input_feeds_the_emulator(self):
+        class FakeIn:
+            name = "fake"
+
+            def __init__(self):
+                self.callback = None
+                self.closed = False
+
+            def fire(self, msg):
+                self.callback(msg)
+
+            def close(self):
+                self.closed = True
+
+        fi = FakeIn()
+        listener = core.attach_input(self.emu, inputs=[fi])
+        fi.fire(mido.Message("note_on", channel=1, note=7, velocity=127))
+        self.assertIn("A play", self.emu.state()["lit"])
+        self.assertEqual(listener.names, ["fake"])
+        listener.close()
+        self.assertTrue(fi.closed)
+        self.assertIsNone(fi.callback)
+
+    def test_bad_message_does_not_kill_the_callback(self):
+        class BadIn:
+            name = "bad"
+
+            def __init__(self):
+                self.callback = None
+
+            def close(self):
+                pass
+
+        bi = BadIn()
+        listener = core.attach_input(self.emu, inputs=[bi])
+        bi.callback(object())               # not a MIDI message at all
+        self.assertEqual(self.emu.state()["messages"], [])   # swallowed, nothing logged
+        listener.close()
 
 
 class TestHttp(unittest.TestCase):

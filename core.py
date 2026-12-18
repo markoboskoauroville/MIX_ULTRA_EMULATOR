@@ -1,4 +1,5 @@
-"""Emulator core: control table, panel lights, MIDI sending (to a port object only)."""
+"""Emulator core: control table, panel lights, MIDI out (our own virtual port) and
+MIDI in (the virtual port + every connected port, inputs only)."""
 import threading
 import time
 from collections import deque
@@ -6,6 +7,9 @@ from collections import deque
 import midimap
 
 PORT_NAME = "DJControl Mix Ultra (emulator)"
+ECHO_WINDOW = 0.25          # s: an inbound identical to our own send inside this window is our echo
+IN_LIGHT_S = 0.4            # s a knob/fader CC flashes on the panel
+IN_HOLD_S = 5.0             # s cap for a held inbound note (cleared by its note_off)
 
 
 class NotFound(Exception):
@@ -43,6 +47,26 @@ class Emulator:
         self.timers = set()
         self.held = {}                  # (channel, note) -> count, for a clean close
         self.closed = False
+        self.sent_recent = {}           # (type, ch, number, value) -> clock of our own send (echo dedup)
+        self.in_map = {}                # (0-based channel, number) -> control id, for inbound events
+        self.listen = []                # input port names we listen on (shown by /state)
+        self._build_in_map()
+
+    def _build_in_map(self):
+        """(channel, note|cc) -> control id from the known MIDI table; first id wins a clash."""
+        m = {}
+        for c in self.controls:
+            mm = self.midi.get(c["id"], {})
+            if not mm.get("known"):
+                continue
+            ch = mm.get("note_channel", mm.get("channel"))
+            if mm.get("note") is not None and ch is not None:
+                m.setdefault((ch, mm["note"]), c["id"])
+            if mm.get("channel") is not None:
+                for k in ("cc", "lsb"):
+                    if mm.get(k) is not None:
+                        m.setdefault((mm["channel"], mm[k]), c["id"])
+        self.in_map = m
 
     # ---- descriptions
     def describe(self, c):
@@ -71,7 +95,8 @@ class Emulator:
     def state(self):
         with self.lock:
             return {"lit": [c["id"] for c in self.controls if self.is_lit(c["id"])],
-                    "messages": list(self.log)[-30:], "port": PORT_NAME}
+                    "messages": list(self.log)[-30:], "port": PORT_NAME,
+                    "listen": list(self.listen)}
 
     # ---- sending
     def _send(self, cid, typ, ch, num, val):
@@ -82,6 +107,7 @@ class Emulator:
             self.held.pop((ch, num), None)
         elif typ == "note_on":
             self.held[(ch, num)] = 1
+        self.sent_recent[(typ, ch, num, val)] = self.clock()
         self.port.send(msg)
         self.log.append({"time": time.strftime("%H:%M:%S") + ("%.3f" % (time.time() % 1))[1:],
                          "id": cid, "type": typ, "channel": ch + 1, "number": num, "value": val})
@@ -144,6 +170,35 @@ class Emulator:
             else:
                 self._send(cid, "note_off", ch, note, 0)
 
+    # ---- receiving (the other direction: presses that arrive from outside)
+    def handle_in(self, msg, port="?"):
+        """One inbound MIDI message: drop echoes of our own sends, then log and light
+        the matching control. Called from the input reader threads."""
+        if msg.type not in ("note_on", "note_off", "control_change"):
+            return
+        is_cc = msg.type == "control_change"
+        num = msg.control if is_cc else msg.note
+        val = msg.value if is_cc else msg.velocity     # mido: notes carry velocity, CCs carry value
+        key = (msg.type, msg.channel, num, val)
+        now = self.clock()
+        sent_at = self.sent_recent.get(key)
+        if sent_at is not None and now - sent_at < ECHO_WINDOW:
+            return                      # a virtual port echoes its own sender: not a new press
+        cid = self.in_map.get((msg.channel, num))
+        with self.lock:
+            self.log.append({"time": time.strftime("%H:%M:%S") + ("%.3f" % (time.time() % 1))[1:],
+                             "id": cid if cid is not None else "(unmapped ch%d #%s)" % (msg.channel + 1, num),
+                             "type": msg.type, "channel": msg.channel + 1,
+                             "number": num, "value": val, "port": port})
+            if cid is None:
+                return
+            if msg.type == "control_change":
+                self._lit_for(cid, IN_LIGHT_S * 1000)
+            elif msg.type == "note_on" and val > 0:
+                self.until[cid] = max(self.until.get(cid, 0), self.clock() + IN_HOLD_S)
+            else:                       # note_off (or note_on velocity 0): the auto light ends now
+                self.until[cid] = 0
+
     def close(self):
         with self.lock:
             for t in list(self.timers):
@@ -163,3 +218,60 @@ class Emulator:
 def build(port, layout_path=midimap.LAYOUT_PATH, capture_path=midimap.CAPTURE_PATH, release="note_off"):
     layout, midi = midimap.load(layout_path, capture_path)
     return Emulator(port, layout, midi, release=release)
+
+
+class MidiInListener:
+    """Watches inbound MIDI: the virtual port plus every connected port (the real unit
+    when attached). Inputs only — it never opens an output on anyone's port."""
+
+    def __init__(self, emu, inputs):
+        self.emu, self.inputs = emu, list(inputs)
+
+    @property
+    def names(self):
+        return [i.name for i in self.inputs]
+
+    def close(self):
+        for i in self.inputs:
+            try:
+                i.callback = None
+                i.close()
+            except Exception:
+                pass
+
+
+def _in_callback(emu, port_name):
+    def cb(msg, *a):
+        try:
+            emu.handle_in(msg, port_name)
+        except Exception as e:          # never let one bad message kill the reader thread
+            print("input error on %r: %s" % (port_name, e))
+    return cb
+
+
+def attach_input(emu, names=None, inputs=None):
+    """Open the inputs: `names` when given, else the virtual port + every visible input
+    port. `inputs` lets tests inject fake input objects. Returns a MidiInListener."""
+    if inputs is not None:
+        for inp in inputs:
+            inp.callback = _in_callback(emu, inp.name)
+        return MidiInListener(emu, inputs)
+    import mido
+    mido.set_backend("mido.backends.rtmidi")
+    if names is None:
+        names = [PORT_NAME] + list(mido.get_input_names())
+    opened, seen = [], set()
+    for nm in names:
+        if nm in seen:
+            continue
+        seen.add(nm)
+        try:
+            inp = mido.open_input(nm)
+        except Exception as e:
+            print("cannot listen on %r: %s" % (nm, e))
+            continue
+        inp.callback = _in_callback(emu, nm)
+        opened.append(inp)
+    listener = MidiInListener(emu, opened)
+    emu.listen = listener.names
+    return listener
