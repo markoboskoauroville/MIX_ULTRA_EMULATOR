@@ -6,6 +6,7 @@
 <linearGradient id="btnBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2928"/><stop offset="1" stop-color="#161616"/></linearGradient>
 <radialGradient id="platter" r="50%"><stop offset="0" stop-color="#1e1e1e"/><stop offset="1" stop-color="#0f0f0f"/></radialGradient>
 <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+<filter id="glowBig" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
 </defs>
 <rect width="1337" height="736" rx="14" fill="#1d1c1b"/>
 <rect x="8" y="6" width="474" height="428" rx="8" fill="#262523" stroke="#111"/>
@@ -25,13 +26,14 @@
 <text class="lbl" x="1210" y="52" font-size="15" fill="#d9b48c" text-anchor="middle" font-weight="600">DJCONTROL MIX ULTRA</text>
 <text class="lbl" x="414" y="72" font-size="10" fill="#cfc6bc" text-anchor="middle" font-weight="400">battery</text>
 <text class="lbl" x="920" y="72" font-size="10" fill="#cfc6bc" text-anchor="middle" font-weight="400">bluetooth</text>
-<g class="ctl led" data-id="battery"><circle cx="417" cy="49" r="4" fill="#e3a63c"/></g>
+<g class="ctl led" data-id="battery"><circle cx="417" cy="49" r="4" fill="#7a5a2a"/><g class="light"><circle cx="417" cy="49" r="9" fill="#fdb45f" opacity=".8" filter="url(#glow)"/><circle cx="417" cy="49" r="4" fill="#fdf9ca"/></g></g>
 <circle cx="927" cy="49" r="4" fill="#cfd8ff"/>
 <text class="lbl" x="671" y="562" font-size="34" fill="#bea387" text-anchor="middle" font-weight="300">Hercules</text>
 <path d="M628 575 h20 M694 575 h20 M652 579 l8 -10 l8 10 z M664 579 l8 -10 l8 10 z M676 579 l8 -10 l8 10 z" stroke="#bea387" fill="#bea387" stroke-width="1.5"/>
 <g class="ctl jog" data-id="A jog" transform="translate(290 230)">
 <circle r="171" fill="#141414" stroke="#bea387" stroke-width="3"/>
 <circle r="160" fill="url(#platter)"/>
+<g class="light"><circle cx="0" cy="0" r="136" fill="none" stroke="#f0c890" stroke-width="6.25" opacity=".7" filter="url(#glow)"/><circle cx="0" cy="0" r="136" fill="none" stroke="#f0c890" stroke-width="2.5"/></g>
 <g class="rot">
 <line x1="0" y1="-146" x2="0" y2="-158" stroke="#2b2a29" stroke-width="2" transform="rotate(0)"/>
 <line x1="0" y1="-146" x2="0" y2="-158" stroke="#2b2a29" stroke-width="2" transform="rotate(6)"/>
@@ -173,6 +175,7 @@
 <g class="ctl jog" data-id="B jog" transform="translate(1055 230)">
 <circle r="171" fill="#141414" stroke="#bea387" stroke-width="3"/>
 <circle r="160" fill="url(#platter)"/>
+<g class="light"><circle cx="0" cy="0" r="136" fill="none" stroke="#f0c890" stroke-width="6.25" opacity=".7" filter="url(#glow)"/><circle cx="0" cy="0" r="136" fill="none" stroke="#f0c890" stroke-width="2.5"/></g>
 <g class="rot">
 <line x1="0" y1="-146" x2="0" y2="-158" stroke="#2b2a29" stroke-width="2" transform="rotate(0)"/>
 <line x1="0" y1="-146" x2="0" y2="-158" stroke="#2b2a29" stroke-width="2" transform="rotate(6)"/>
@@ -381,6 +384,7 @@
 <circle cx="34.2" cy="11.1" r="1.8" fill="#bea387"/>
 <circle cx="25.5" cy="25.5" r="1.8" fill="#bea387"/>
 <circle class="ring" r="27" fill="url(#knobBody)" stroke="#bea387" stroke-width="3"/>
+<g class="light"><circle cx="0" cy="0" r="27" fill="none" stroke="#f0c890" stroke-width="7.5" opacity=".7" filter="url(#glow)"/><circle cx="0" cy="0" r="27" fill="none" stroke="#f0c890" stroke-width="3"/></g>
 <circle r="19.4" fill="url(#knobCap)"/>
 <g class="rot"><line x1="0" y1="-4.0" x2="0" y2="-24" stroke="#d9b48c" stroke-width="3" stroke-linecap="round"/></g>
 </g>
@@ -399,6 +403,7 @@
 <circle cx="34.2" cy="11.1" r="1.8" fill="#bea387"/>
 <circle cx="25.5" cy="25.5" r="1.8" fill="#bea387"/>
 <circle class="ring" r="27" fill="url(#knobBody)" stroke="#bea387" stroke-width="3"/>
+<g class="light"><circle cx="0" cy="0" r="27" fill="none" stroke="#f0c890" stroke-width="7.5" opacity=".7" filter="url(#glow)"/><circle cx="0" cy="0" r="27" fill="none" stroke="#f0c890" stroke-width="3"/></g>
 <circle r="19.4" fill="url(#knobCap)"/>
 <g class="rot"><line x1="0" y1="-4.0" x2="0" y2="-24" stroke="#d9b48c" stroke-width="3" stroke-linecap="round"/></g>
 </g>
@@ -417,6 +422,7 @@
 <circle cx="34.2" cy="11.1" r="1.8" fill="#bea387"/>
 <circle cx="25.5" cy="25.5" r="1.8" fill="#bea387"/>
 <circle class="ring" r="27" fill="url(#knobBody)" stroke="#bea387" stroke-width="3"/>
+<g class="light"><circle cx="0" cy="0" r="27" fill="none" stroke="#f0c890" stroke-width="7.5" opacity=".7" filter="url(#glow)"/><circle cx="0" cy="0" r="27" fill="none" stroke="#f0c890" stroke-width="3"/></g>
 <circle r="19.4" fill="url(#knobCap)"/>
 <g class="rot"><line x1="0" y1="-4.0" x2="0" y2="-24" stroke="#d9b48c" stroke-width="3" stroke-linecap="round"/></g>
 </g>
@@ -435,6 +441,7 @@
 <circle cx="41.8" cy="13.6" r="1.8" fill="#bea387"/>
 <circle cx="31.1" cy="31.1" r="1.8" fill="#bea387"/>
 <circle class="ring" r="31" fill="url(#knobBody)" stroke="#d8d8d8" stroke-width="3"/>
+<g class="light"><circle cx="0" cy="0" r="31" fill="none" stroke="#f0c890" stroke-width="7.5" opacity=".7" filter="url(#glow)"/><circle cx="0" cy="0" r="31" fill="none" stroke="#f0c890" stroke-width="3"/></g>
 <circle r="22.3" fill="url(#knobCap)"/>
 <g class="rot"><line x1="0" y1="-4.6" x2="0" y2="-28" stroke="#d8d8d8" stroke-width="3" stroke-linecap="round"/></g>
 </g>
@@ -453,6 +460,7 @@
 <circle cx="34.2" cy="11.1" r="1.8" fill="#bea387"/>
 <circle cx="25.5" cy="25.5" r="1.8" fill="#bea387"/>
 <circle class="ring" r="27" fill="url(#knobBody)" stroke="#bea387" stroke-width="3"/>
+<g class="light"><circle cx="0" cy="0" r="27" fill="none" stroke="#f0c890" stroke-width="7.5" opacity=".7" filter="url(#glow)"/><circle cx="0" cy="0" r="27" fill="none" stroke="#f0c890" stroke-width="3"/></g>
 <circle r="19.4" fill="url(#knobCap)"/>
 <g class="rot"><line x1="0" y1="-4.0" x2="0" y2="-24" stroke="#d9b48c" stroke-width="3" stroke-linecap="round"/></g>
 </g>
@@ -471,6 +479,7 @@
 <circle cx="34.2" cy="11.1" r="1.8" fill="#bea387"/>
 <circle cx="25.5" cy="25.5" r="1.8" fill="#bea387"/>
 <circle class="ring" r="27" fill="url(#knobBody)" stroke="#bea387" stroke-width="3"/>
+<g class="light"><circle cx="0" cy="0" r="27" fill="none" stroke="#f0c890" stroke-width="7.5" opacity=".7" filter="url(#glow)"/><circle cx="0" cy="0" r="27" fill="none" stroke="#f0c890" stroke-width="3"/></g>
 <circle r="19.4" fill="url(#knobCap)"/>
 <g class="rot"><line x1="0" y1="-4.0" x2="0" y2="-24" stroke="#d9b48c" stroke-width="3" stroke-linecap="round"/></g>
 </g>
@@ -489,6 +498,7 @@
 <circle cx="34.2" cy="11.1" r="1.8" fill="#bea387"/>
 <circle cx="25.5" cy="25.5" r="1.8" fill="#bea387"/>
 <circle class="ring" r="27" fill="url(#knobBody)" stroke="#bea387" stroke-width="3"/>
+<g class="light"><circle cx="0" cy="0" r="27" fill="none" stroke="#f0c890" stroke-width="7.5" opacity=".7" filter="url(#glow)"/><circle cx="0" cy="0" r="27" fill="none" stroke="#f0c890" stroke-width="3"/></g>
 <circle r="19.4" fill="url(#knobCap)"/>
 <g class="rot"><line x1="0" y1="-4.0" x2="0" y2="-24" stroke="#d9b48c" stroke-width="3" stroke-linecap="round"/></g>
 </g>
@@ -507,6 +517,7 @@
 <circle cx="41.8" cy="13.6" r="1.8" fill="#bea387"/>
 <circle cx="31.1" cy="31.1" r="1.8" fill="#bea387"/>
 <circle class="ring" r="31" fill="url(#knobBody)" stroke="#d8d8d8" stroke-width="3"/>
+<g class="light"><circle cx="0" cy="0" r="31" fill="none" stroke="#f0c890" stroke-width="7.5" opacity=".7" filter="url(#glow)"/><circle cx="0" cy="0" r="31" fill="none" stroke="#f0c890" stroke-width="3"/></g>
 <circle r="22.3" fill="url(#knobCap)"/>
 <g class="rot"><line x1="0" y1="-4.6" x2="0" y2="-28" stroke="#d8d8d8" stroke-width="3" stroke-linecap="round"/></g>
 </g>
@@ -514,6 +525,7 @@
 <g class="ctl knob" data-id="browser" transform="translate(672 103)">
 <circle r="45" fill="transparent"/>
 <circle class="ring" r="30" fill="url(#knobBody)" stroke="#bea387" stroke-width="3"/>
+<g class="light"><circle cx="0" cy="0" r="30" fill="none" stroke="#f0c890" stroke-width="7.5" opacity=".7" filter="url(#glow)"/><circle cx="0" cy="0" r="30" fill="none" stroke="#f0c890" stroke-width="3"/></g>
 <circle r="21.6" fill="url(#knobCap)"/>
 <g class="rot"><line x1="0" y1="-4.5" x2="0" y2="-27" stroke="#d9b48c" stroke-width="3" stroke-linecap="round"/></g>
 </g>
@@ -532,28 +544,33 @@
 <circle cx="34.2" cy="11.1" r="1.8" fill="#bea387"/>
 <circle cx="25.5" cy="25.5" r="1.8" fill="#bea387"/>
 <circle class="ring" r="27" fill="url(#knobBody)" stroke="#bea387" stroke-width="3"/>
+<g class="light"><circle cx="0" cy="0" r="27" fill="none" stroke="#f0c890" stroke-width="7.5" opacity=".7" filter="url(#glow)"/><circle cx="0" cy="0" r="27" fill="none" stroke="#f0c890" stroke-width="3"/></g>
 <circle r="19.4" fill="url(#knobCap)"/>
 <g class="rot"><line x1="0" y1="-4.0" x2="0" y2="-24" stroke="#d9b48c" stroke-width="3" stroke-linecap="round"/></g>
 </g>
 <text class="lbl" x="672" y="320" font-size="11" fill="#cfc6bc" text-anchor="middle" font-weight="400">master</text>
 <g class="ctl round" data-id="button 1"><circle class="face" cx="626" cy="48" r="14" fill="url(#btnBody)" stroke="#000" stroke-width="2"/><circle cx="626" cy="48" r="12" fill="none" stroke="#3a3836" stroke-width="1"/>
+<g class="light"><circle cx="626" cy="48" r="13" fill="none" stroke="#f0c890" stroke-width="6.25" opacity=".7" filter="url(#glow)"/><circle cx="626" cy="48" r="13" fill="none" stroke="#f0c890" stroke-width="2.5"/></g>
 <text class="lbl" x="626" y="53" font-size="14" fill="#cfc6bc" text-anchor="middle" font-weight="600">1</text>
 </g>
 <g class="ctl round" data-id="button 2"><circle class="face" cx="718" cy="48" r="14" fill="url(#btnBody)" stroke="#000" stroke-width="2"/><circle cx="718" cy="48" r="12" fill="none" stroke="#3a3836" stroke-width="1"/>
+<g class="light"><circle cx="718" cy="48" r="13" fill="none" stroke="#f0c890" stroke-width="6.25" opacity=".7" filter="url(#glow)"/><circle cx="718" cy="48" r="13" fill="none" stroke="#f0c890" stroke-width="2.5"/></g>
 <text class="lbl" x="718" y="53" font-size="14" fill="#cfc6bc" text-anchor="middle" font-weight="600">2</text>
 </g>
 <g class="ctl round" data-id="phones 1"><circle class="face" cx="626" cy="381" r="14" fill="url(#btnBody)" stroke="#000" stroke-width="2"/><circle cx="626" cy="381" r="12" fill="none" stroke="#3a3836" stroke-width="1"/>
+<g class="light"><circle cx="626" cy="381" r="13" fill="none" stroke="#6892ac" stroke-width="6.25" opacity=".7" filter="url(#glow)"/><circle cx="626" cy="381" r="13" fill="none" stroke="#6892ac" stroke-width="2.5"/></g>
 <text class="lbl" x="626" y="386" font-size="14" fill="#cfc6bc" text-anchor="middle" font-weight="600">1</text>
 </g>
 <text class="lbl" x="626" y="412" font-size="10" fill="#cfc6bc" text-anchor="middle" font-weight="400">1</text>
 <g class="ctl round" data-id="phones 2"><circle class="face" cx="718" cy="381" r="14" fill="url(#btnBody)" stroke="#000" stroke-width="2"/><circle cx="718" cy="381" r="12" fill="none" stroke="#3a3836" stroke-width="1"/>
+<g class="light"><circle cx="718" cy="381" r="13" fill="none" stroke="#537a93" stroke-width="6.25" opacity=".7" filter="url(#glow)"/><circle cx="718" cy="381" r="13" fill="none" stroke="#537a93" stroke-width="2.5"/></g>
 <text class="lbl" x="718" y="386" font-size="14" fill="#cfc6bc" text-anchor="middle" font-weight="600">2</text>
 </g>
 <text class="lbl" x="718" y="412" font-size="10" fill="#cfc6bc" text-anchor="middle" font-weight="400">2</text>
 <g stroke="#bea387" stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M636 182 h14 q8 0 14 10"/><path d="M636 199 h16"/><path d="M636 216 h14 q8 0 14 -10"/><path d="M709 182 h-14 q-8 0 -14 10"/><path d="M709 199 h-16"/><path d="M709 216 h-14 q-8 0 -14 -10"/></g>
 <g fill="#bea387" font-size="13" text-anchor="middle"><text x="624" y="186">&#127908;</text><text x="624" y="204">&#9835;</text><text x="624" y="222">&#9673;</text></g>
 <g fill="#bea387" font-size="13" text-anchor="middle"><text x="721" y="186">&#127908;</text><text x="721" y="204">&#9835;</text><text x="721" y="222">&#9673;</text></g>
-<g class="ctl round nm" data-id="neural logo"><circle class="face" cx="672.5" cy="199.5" r="18" fill="#3c3b3a" stroke="#bea387" stroke-width="2.6"/><path fill="#bea387" fill-rule="evenodd" transform="translate(664 191) scale(0.2656) translate(-16 -16)" d="M 26.5625 17.546875 L 26.925781 17.886719 L 67.199219 58.144531 L 67.199219 22.410156 C 67.199219 19.039062 69.8125 16.273438 73.121094 16.03125 L 73.601562 16.011719 C 76.972656 16.011719 79.738281 18.621094 79.984375 21.933594 L 80 22.410156 L 80 73.589844 C 80 79.121094 73.503906 81.972656 69.4375 78.453125 L 69.074219 78.113281 L 28.800781 37.855469 L 28.800781 73.589844 C 28.800781 76.960938 26.1875 79.726562 22.878906 79.96875 L 22.398438 79.988281 C 19.027344 79.988281 16.261719 77.378906 16.015625 74.066406 L 16 73.589844 L 16 22.410156 C 16 16.878906 22.496094 14.027344 26.5625 17.546875 Z M 34 50.402344 L 44.398438 59.996094 L 34 69.589844 Z M 62 26.410156 L 62 45.597656 L 51.601562 36.003906 Z"/></g>
+<g class="ctl round nm" data-id="neural logo"><circle class="face" cx="672.5" cy="199.5" r="18" fill="#3c3b3a" stroke="#bea387" stroke-width="2.6"/><g class="light"><circle cx="672.5" cy="199.5" r="18" fill="none" stroke="#f0c890" stroke-width="6" opacity=".7" filter="url(#glow)"/></g><path fill="#bea387" fill-rule="evenodd" transform="translate(664 191) scale(0.2656) translate(-16 -16)" d="M 26.5625 17.546875 L 26.925781 17.886719 L 67.199219 58.144531 L 67.199219 22.410156 C 67.199219 19.039062 69.8125 16.273438 73.121094 16.03125 L 73.601562 16.011719 C 76.972656 16.011719 79.738281 18.621094 79.984375 21.933594 L 80 22.410156 L 80 73.589844 C 80 79.121094 73.503906 81.972656 69.4375 78.453125 L 69.074219 78.113281 L 28.800781 37.855469 L 28.800781 73.589844 C 28.800781 76.960938 26.1875 79.726562 22.878906 79.96875 L 22.398438 79.988281 C 19.027344 79.988281 16.261719 77.378906 16.015625 74.066406 L 16 73.589844 L 16 22.410156 C 16 16.878906 22.496094 14.027344 26.5625 17.546875 Z M 34 50.402344 L 44.398438 59.996094 L 34 69.589844 Z M 62 26.410156 L 62 45.597656 L 51.601562 36.003906 Z"/></g>
 <g class="ctl fader" data-id="A volume" data-travel="545 612 545 484" data-start="1">
 <rect x="504.5" y="466.5" width="81" height="163" fill="transparent"/>
 <line x1="515" y1="499" x2="533" y2="499" stroke="#bea387" stroke-width="1.6"/>
@@ -608,138 +625,170 @@
 <g class="cap" transform="translate(671 676)"><rect x="-15" y="-35" width="30" height="70" rx="4" fill="url(#capBody)" stroke="#000"/><line x1="-2" y1="-39" x2="-2" y2="39" stroke="#d9b48c" stroke-width="2.4"/></g></g>
 <g class="ctl btn" data-id="A hot cue">
 <rect class="face" x="130" y="503" width="73" height="24" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><rect x="130" y="503" width="73" height="24" rx="4" fill="none" stroke="#f0c890" stroke-width="6" opacity=".7" filter="url(#glow)"/><rect x="130" y="503" width="73" height="24" rx="4" fill="none" stroke="#f0c890" stroke-width="3"/></g>
 <text class="lbl" x="166.5" y="519.32" font-size="12" fill="#cfc6bc" text-anchor="middle" font-weight="400">hot-cue</text>
 </g>
 <text class="lbl" x="166.5" y="540" font-size="9.5" fill="#cfc6bc" text-anchor="middle" font-weight="400">pitch play</text>
 <g class="ctl btn" data-id="A loop">
 <rect class="face" x="216" y="503" width="73" height="24" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><rect x="216" y="503" width="73" height="24" rx="4" fill="none" stroke="#f0c890" stroke-width="6" opacity=".7" filter="url(#glow)"/><rect x="216" y="503" width="73" height="24" rx="4" fill="none" stroke="#f0c890" stroke-width="3"/></g>
 <text class="lbl" x="252.5" y="519.32" font-size="12" fill="#cfc6bc" text-anchor="middle" font-weight="400">loop</text>
 </g>
 <text class="lbl" x="252.5" y="540" font-size="9.5" fill="#cfc6bc" text-anchor="middle" font-weight="400">bounce loop</text>
 <g class="ctl btn" data-id="A fx">
 <rect class="face" x="301" y="503" width="73" height="24" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><rect x="301" y="503" width="73" height="24" rx="4" fill="none" stroke="#f0c890" stroke-width="6" opacity=".7" filter="url(#glow)"/><rect x="301" y="503" width="73" height="24" rx="4" fill="none" stroke="#f0c890" stroke-width="3"/></g>
 <text class="lbl" x="337.5" y="519.32" font-size="12" fill="#cfc6bc" text-anchor="middle" font-weight="400">fx</text>
 </g>
 <text class="lbl" x="337.5" y="540" font-size="9.5" fill="#cfc6bc" text-anchor="middle" font-weight="400">slicer</text>
 <g class="ctl btn" data-id="A neural mix">
 <rect class="face" x="386" y="503" width="73" height="24" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><rect x="386" y="503" width="73" height="24" rx="4" fill="none" stroke="#f0c890" stroke-width="6" opacity=".7" filter="url(#glow)"/><rect x="386" y="503" width="73" height="24" rx="4" fill="none" stroke="#f0c890" stroke-width="3"/></g>
 <text class="lbl" x="422.5" y="519.32" font-size="12" fill="#cfc6bc" text-anchor="middle" font-weight="400">Neural Mix</text>
 </g>
 <text class="lbl" x="422.5" y="540" font-size="9.5" fill="#cfc6bc" text-anchor="middle" font-weight="400">sampler</text>
 <g class="ctl btn" data-id="A shift">
 <rect class="face" x="36" y="503" width="73" height="24" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><rect x="36" y="503" width="73" height="24" rx="4" fill="none" stroke="#f0c890" stroke-width="6" opacity=".7" filter="url(#glow)"/><rect x="36" y="503" width="73" height="24" rx="4" fill="none" stroke="#f0c890" stroke-width="3"/></g>
 <text class="lbl" x="72.5" y="519.32" font-size="12" fill="#cfc6bc" text-anchor="middle" font-weight="400">shift</text>
 </g>
 <g class="ctl btn sync" data-id="A sync">
 <rect class="face" x="37" y="548" width="73" height="23" rx="4" fill="url(#btnBody)" stroke="#bea387" stroke-width="1.5"/>
+<g class="light"><rect x="37" y="548" width="73" height="23" rx="4" fill="none" stroke="#f5bd6d" stroke-width="6" opacity=".7" filter="url(#glow)"/><rect x="37" y="548" width="73" height="23" rx="4" fill="none" stroke="#f5bd6d" stroke-width="3"/></g>
 <text class="lbl" x="73.5" y="563.82" font-size="12" fill="#cfc6bc" text-anchor="middle" font-weight="400">sync</text>
 </g>
 <g class="ctl btn cue" data-id="A cue">
 <rect class="face" x="37" y="585" width="73" height="52" rx="4" fill="url(#btnBody)" stroke="#9a9a9a" stroke-width="1.5"/>
+<g class="light"><rect x="37" y="585" width="73" height="52" rx="4" fill="none" stroke="#ec6a61" stroke-width="6" opacity=".7" filter="url(#glow)"/><rect x="37" y="585" width="73" height="52" rx="4" fill="none" stroke="#ec6a61" stroke-width="3"/></g>
 <text class="lbl" x="73.5" y="615.68" font-size="13" fill="#cfc6bc" text-anchor="middle" font-weight="400">cue</text>
 </g>
 <g class="ctl btn play" data-id="A play">
 <rect class="face" x="37" y="652" width="73" height="52" rx="4" fill="url(#btnBody)" stroke="#bea387" stroke-width="1.5"/>
+<g class="light"><rect x="37" y="652" width="73" height="52" rx="4" fill="none" stroke="#71d182" stroke-width="6" opacity=".7" filter="url(#glow)"/><rect x="37" y="652" width="73" height="52" rx="4" fill="none" stroke="#71d182" stroke-width="3"/></g>
 <text class="lbl" x="73.5" y="683.4" font-size="15" fill="#cfc6bc" text-anchor="middle" font-weight="400">&#9654;/&#10074;&#10074;</text>
 </g>
 <g class="ctl pad" data-id="A pad1">
 <rect class="face" x="130" y="548" width="73" height="72" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><defs><radialGradient id="lit-A-pad1" r="62%"><stop offset="0" stop-color="#fdb45f"/><stop offset=".55" stop-color="#fdb45f" stop-opacity=".85"/><stop offset="1" stop-color="#9d542e"/></radialGradient></defs><rect x="127" y="545" width="79" height="78" rx="7" fill="#fdb45f" opacity=".55" filter="url(#glowBig)"/><rect x="130" y="548" width="73" height="72" rx="4" fill="url(#lit-A-pad1)" stroke="#9d542e" stroke-width="1.5"/></g>
 <text class="lbl" x="196" y="614" font-size="11" fill="#cfc6bc" text-anchor="end" font-weight="400">1</text>
 </g>
 <g class="ctl pad" data-id="A pad2">
 <rect class="face" x="216" y="548" width="73" height="72" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><defs><radialGradient id="lit-A-pad2" r="62%"><stop offset="0" stop-color="#fdc065"/><stop offset=".55" stop-color="#fdc065" stop-opacity=".85"/><stop offset="1" stop-color="#a45d31"/></radialGradient></defs><rect x="213" y="545" width="79" height="78" rx="7" fill="#fdc065" opacity=".55" filter="url(#glowBig)"/><rect x="216" y="548" width="73" height="72" rx="4" fill="url(#lit-A-pad2)" stroke="#a45d31" stroke-width="1.5"/></g>
 <text class="lbl" x="282" y="614" font-size="11" fill="#cfc6bc" text-anchor="end" font-weight="400">2</text>
 </g>
 <g class="ctl pad" data-id="A pad3">
 <rect class="face" x="301" y="548" width="73" height="72" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><defs><radialGradient id="lit-A-pad3" r="62%"><stop offset="0" stop-color="#fd8f66"/><stop offset=".55" stop-color="#fd8f66" stop-opacity=".85"/><stop offset="1" stop-color="#a44736"/></radialGradient></defs><rect x="298" y="545" width="79" height="78" rx="7" fill="#fd8f66" opacity=".55" filter="url(#glowBig)"/><rect x="301" y="548" width="73" height="72" rx="4" fill="url(#lit-A-pad3)" stroke="#a44736" stroke-width="1.5"/></g>
 <text class="lbl" x="367" y="614" font-size="11" fill="#cfc6bc" text-anchor="end" font-weight="400">3</text>
 </g>
 <g class="ctl pad" data-id="A pad4">
 <rect class="face" x="387" y="548" width="73" height="72" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><defs><radialGradient id="lit-A-pad4" r="62%"><stop offset="0" stop-color="#fad17c"/><stop offset=".55" stop-color="#fad17c" stop-opacity=".85"/><stop offset="1" stop-color="#a07538"/></radialGradient></defs><rect x="384" y="545" width="79" height="78" rx="7" fill="#fad17c" opacity=".55" filter="url(#glowBig)"/><rect x="387" y="548" width="73" height="72" rx="4" fill="url(#lit-A-pad4)" stroke="#a07538" stroke-width="1.5"/></g>
 <text class="lbl" x="453" y="614" font-size="11" fill="#cfc6bc" text-anchor="end" font-weight="400">4</text>
 </g>
 <g class="ctl pad" data-id="A pad5">
 <rect class="face" x="130" y="633" width="73" height="72" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><defs><radialGradient id="lit-A-pad5" r="62%"><stop offset="0" stop-color="#f3cb6e"/><stop offset=".55" stop-color="#f3cb6e" stop-opacity=".85"/><stop offset="1" stop-color="#89652c"/></radialGradient></defs><rect x="127" y="630" width="79" height="78" rx="7" fill="#f3cb6e" opacity=".55" filter="url(#glowBig)"/><rect x="130" y="633" width="73" height="72" rx="4" fill="url(#lit-A-pad5)" stroke="#89652c" stroke-width="1.5"/></g>
 <text class="lbl" x="196" y="699" font-size="11" fill="#cfc6bc" text-anchor="end" font-weight="400">5</text>
 </g>
 <g class="ctl pad" data-id="A pad6">
 <rect class="face" x="216" y="633" width="73" height="72" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><defs><radialGradient id="lit-A-pad6" r="62%"><stop offset="0" stop-color="#fdbb5c"/><stop offset=".55" stop-color="#fdbb5c" stop-opacity=".85"/><stop offset="1" stop-color="#9f5b2d"/></radialGradient></defs><rect x="213" y="630" width="79" height="78" rx="7" fill="#fdbb5c" opacity=".55" filter="url(#glowBig)"/><rect x="216" y="633" width="73" height="72" rx="4" fill="url(#lit-A-pad6)" stroke="#9f5b2d" stroke-width="1.5"/></g>
 <text class="lbl" x="282" y="699" font-size="11" fill="#cfc6bc" text-anchor="end" font-weight="400">6</text>
 </g>
 <g class="ctl pad" data-id="A pad7">
 <rect class="face" x="301" y="633" width="73" height="72" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><defs><radialGradient id="lit-A-pad7" r="62%"><stop offset="0" stop-color="#fc8e60"/><stop offset=".55" stop-color="#fc8e60" stop-opacity=".85"/><stop offset="1" stop-color="#9e4230"/></radialGradient></defs><rect x="298" y="630" width="79" height="78" rx="7" fill="#fc8e60" opacity=".55" filter="url(#glowBig)"/><rect x="301" y="633" width="73" height="72" rx="4" fill="url(#lit-A-pad7)" stroke="#9e4230" stroke-width="1.5"/></g>
 <text class="lbl" x="367" y="699" font-size="11" fill="#cfc6bc" text-anchor="end" font-weight="400">7</text>
 </g>
 <g class="ctl pad" data-id="A pad8">
 <rect class="face" x="387" y="633" width="73" height="72" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><defs><radialGradient id="lit-A-pad8" r="62%"><stop offset="0" stop-color="#fdbc60"/><stop offset=".55" stop-color="#fdbc60" stop-opacity=".85"/><stop offset="1" stop-color="#a85d2d"/></radialGradient></defs><rect x="384" y="630" width="79" height="78" rx="7" fill="#fdbc60" opacity=".55" filter="url(#glowBig)"/><rect x="387" y="633" width="73" height="72" rx="4" fill="url(#lit-A-pad8)" stroke="#a85d2d" stroke-width="1.5"/></g>
 <text class="lbl" x="453" y="699" font-size="11" fill="#cfc6bc" text-anchor="end" font-weight="400">8</text>
 </g>
 <g class="ctl btn" data-id="B hot cue">
 <rect class="face" x="979.5" y="503" width="73" height="24" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><rect x="979.5" y="503" width="73" height="24" rx="4" fill="none" stroke="#f0c890" stroke-width="6" opacity=".7" filter="url(#glow)"/><rect x="979.5" y="503" width="73" height="24" rx="4" fill="none" stroke="#f0c890" stroke-width="3"/></g>
 <text class="lbl" x="1016.0" y="519.32" font-size="12" fill="#cfc6bc" text-anchor="middle" font-weight="400">hot-cue</text>
 </g>
 <text class="lbl" x="1016.0" y="540" font-size="9.5" fill="#cfc6bc" text-anchor="middle" font-weight="400">pitch play</text>
 <g class="ctl btn" data-id="B loop">
 <rect class="face" x="1065.5" y="503" width="73" height="24" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><rect x="1065.5" y="503" width="73" height="24" rx="4" fill="none" stroke="#f0c890" stroke-width="6" opacity=".7" filter="url(#glow)"/><rect x="1065.5" y="503" width="73" height="24" rx="4" fill="none" stroke="#f0c890" stroke-width="3"/></g>
 <text class="lbl" x="1102.0" y="519.32" font-size="12" fill="#cfc6bc" text-anchor="middle" font-weight="400">loop</text>
 </g>
 <text class="lbl" x="1102.0" y="540" font-size="9.5" fill="#cfc6bc" text-anchor="middle" font-weight="400">bounce loop</text>
 <g class="ctl btn" data-id="B fx">
 <rect class="face" x="1150.5" y="503" width="73" height="24" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><rect x="1150.5" y="503" width="73" height="24" rx="4" fill="none" stroke="#f0c890" stroke-width="6" opacity=".7" filter="url(#glow)"/><rect x="1150.5" y="503" width="73" height="24" rx="4" fill="none" stroke="#f0c890" stroke-width="3"/></g>
 <text class="lbl" x="1187.0" y="519.32" font-size="12" fill="#cfc6bc" text-anchor="middle" font-weight="400">fx</text>
 </g>
 <text class="lbl" x="1187.0" y="540" font-size="9.5" fill="#cfc6bc" text-anchor="middle" font-weight="400">slicer</text>
 <g class="ctl btn" data-id="B neural mix">
 <rect class="face" x="1235.5" y="503" width="73" height="24" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><rect x="1235.5" y="503" width="73" height="24" rx="4" fill="none" stroke="#f0c890" stroke-width="6" opacity=".7" filter="url(#glow)"/><rect x="1235.5" y="503" width="73" height="24" rx="4" fill="none" stroke="#f0c890" stroke-width="3"/></g>
 <text class="lbl" x="1272.0" y="519.32" font-size="12" fill="#cfc6bc" text-anchor="middle" font-weight="400">Neural Mix</text>
 </g>
 <text class="lbl" x="1272.0" y="540" font-size="9.5" fill="#cfc6bc" text-anchor="middle" font-weight="400">sampler</text>
 <g class="ctl btn" data-id="B shift">
 <rect class="face" x="885.5" y="503" width="73" height="24" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><rect x="885.5" y="503" width="73" height="24" rx="4" fill="none" stroke="#f0c890" stroke-width="6" opacity=".7" filter="url(#glow)"/><rect x="885.5" y="503" width="73" height="24" rx="4" fill="none" stroke="#f0c890" stroke-width="3"/></g>
 <text class="lbl" x="922.0" y="519.32" font-size="12" fill="#cfc6bc" text-anchor="middle" font-weight="400">shift</text>
 </g>
 <g class="ctl btn sync" data-id="B sync">
 <rect class="face" x="886.5" y="548" width="73" height="23" rx="4" fill="url(#btnBody)" stroke="#bea387" stroke-width="1.5"/>
+<g class="light"><rect x="886.5" y="548" width="73" height="23" rx="4" fill="none" stroke="#f2bc6f" stroke-width="6" opacity=".7" filter="url(#glow)"/><rect x="886.5" y="548" width="73" height="23" rx="4" fill="none" stroke="#f2bc6f" stroke-width="3"/></g>
 <text class="lbl" x="923.0" y="563.82" font-size="12" fill="#cfc6bc" text-anchor="middle" font-weight="400">sync</text>
 </g>
 <g class="ctl btn cue" data-id="B cue">
 <rect class="face" x="886.5" y="585" width="73" height="52" rx="4" fill="url(#btnBody)" stroke="#9a9a9a" stroke-width="1.5"/>
+<g class="light"><rect x="886.5" y="585" width="73" height="52" rx="4" fill="none" stroke="#e96862" stroke-width="6" opacity=".7" filter="url(#glow)"/><rect x="886.5" y="585" width="73" height="52" rx="4" fill="none" stroke="#e96862" stroke-width="3"/></g>
 <text class="lbl" x="923.0" y="615.68" font-size="13" fill="#cfc6bc" text-anchor="middle" font-weight="400">cue</text>
 </g>
 <g class="ctl btn play" data-id="B play">
 <rect class="face" x="886.5" y="652" width="73" height="52" rx="4" fill="url(#btnBody)" stroke="#bea387" stroke-width="1.5"/>
+<g class="light"><rect x="886.5" y="652" width="73" height="52" rx="4" fill="none" stroke="#6ac67e" stroke-width="6" opacity=".7" filter="url(#glow)"/><rect x="886.5" y="652" width="73" height="52" rx="4" fill="none" stroke="#6ac67e" stroke-width="3"/></g>
 <text class="lbl" x="923.0" y="683.4" font-size="15" fill="#cfc6bc" text-anchor="middle" font-weight="400">&#9654;/&#10074;&#10074;</text>
 </g>
 <g class="ctl pad" data-id="B pad1">
 <rect class="face" x="979.5" y="548" width="73" height="72" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><defs><radialGradient id="lit-B-pad1" r="62%"><stop offset="0" stop-color="#fcb664"/><stop offset=".55" stop-color="#fcb664" stop-opacity=".85"/><stop offset="1" stop-color="#9b5532"/></radialGradient></defs><rect x="976.5" y="545" width="79" height="78" rx="7" fill="#fcb664" opacity=".55" filter="url(#glowBig)"/><rect x="979.5" y="548" width="73" height="72" rx="4" fill="url(#lit-B-pad1)" stroke="#9b5532" stroke-width="1.5"/></g>
 <text class="lbl" x="1045.5" y="614" font-size="11" fill="#cfc6bc" text-anchor="end" font-weight="400">1</text>
 </g>
 <g class="ctl pad" data-id="B pad2">
 <rect class="face" x="1065.5" y="548" width="73" height="72" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><defs><radialGradient id="lit-B-pad2" r="62%"><stop offset="0" stop-color="#fdc261"/><stop offset=".55" stop-color="#fdc261" stop-opacity=".85"/><stop offset="1" stop-color="#a76233"/></radialGradient></defs><rect x="1062.5" y="545" width="79" height="78" rx="7" fill="#fdc261" opacity=".55" filter="url(#glowBig)"/><rect x="1065.5" y="548" width="73" height="72" rx="4" fill="url(#lit-B-pad2)" stroke="#a76233" stroke-width="1.5"/></g>
 <text class="lbl" x="1131.5" y="614" font-size="11" fill="#cfc6bc" text-anchor="end" font-weight="400">2</text>
 </g>
 <g class="ctl pad" data-id="B pad3">
 <rect class="face" x="1150.5" y="548" width="73" height="72" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><defs><radialGradient id="lit-B-pad3" r="62%"><stop offset="0" stop-color="#fd9167"/><stop offset=".55" stop-color="#fd9167" stop-opacity=".85"/><stop offset="1" stop-color="#a74936"/></radialGradient></defs><rect x="1147.5" y="545" width="79" height="78" rx="7" fill="#fd9167" opacity=".55" filter="url(#glowBig)"/><rect x="1150.5" y="548" width="73" height="72" rx="4" fill="url(#lit-B-pad3)" stroke="#a74936" stroke-width="1.5"/></g>
 <text class="lbl" x="1216.5" y="614" font-size="11" fill="#cfc6bc" text-anchor="end" font-weight="400">3</text>
 </g>
 <g class="ctl pad" data-id="B pad4">
 <rect class="face" x="1236.5" y="548" width="73" height="72" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><defs><radialGradient id="lit-B-pad4" r="62%"><stop offset="0" stop-color="#f6cc79"/><stop offset=".55" stop-color="#f6cc79" stop-opacity=".85"/><stop offset="1" stop-color="#9d7338"/></radialGradient></defs><rect x="1233.5" y="545" width="79" height="78" rx="7" fill="#f6cc79" opacity=".55" filter="url(#glowBig)"/><rect x="1236.5" y="548" width="73" height="72" rx="4" fill="url(#lit-B-pad4)" stroke="#9d7338" stroke-width="1.5"/></g>
 <text class="lbl" x="1302.5" y="614" font-size="11" fill="#cfc6bc" text-anchor="end" font-weight="400">4</text>
 </g>
 <g class="ctl pad" data-id="B pad5">
 <rect class="face" x="979.5" y="633" width="73" height="72" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><defs><radialGradient id="lit-B-pad5" r="62%"><stop offset="0" stop-color="#f4cd74"/><stop offset=".55" stop-color="#f4cd74" stop-opacity=".85"/><stop offset="1" stop-color="#8f6a32"/></radialGradient></defs><rect x="976.5" y="630" width="79" height="78" rx="7" fill="#f4cd74" opacity=".55" filter="url(#glowBig)"/><rect x="979.5" y="633" width="73" height="72" rx="4" fill="url(#lit-B-pad5)" stroke="#8f6a32" stroke-width="1.5"/></g>
 <text class="lbl" x="1045.5" y="699" font-size="11" fill="#cfc6bc" text-anchor="end" font-weight="400">5</text>
 </g>
 <g class="ctl pad" data-id="B pad6">
 <rect class="face" x="1065.5" y="633" width="73" height="72" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><defs><radialGradient id="lit-B-pad6" r="62%"><stop offset="0" stop-color="#fdbd5f"/><stop offset=".55" stop-color="#fdbd5f" stop-opacity=".85"/><stop offset="1" stop-color="#a45d2c"/></radialGradient></defs><rect x="1062.5" y="630" width="79" height="78" rx="7" fill="#fdbd5f" opacity=".55" filter="url(#glowBig)"/><rect x="1065.5" y="633" width="73" height="72" rx="4" fill="url(#lit-B-pad6)" stroke="#a45d2c" stroke-width="1.5"/></g>
 <text class="lbl" x="1131.5" y="699" font-size="11" fill="#cfc6bc" text-anchor="end" font-weight="400">6</text>
 </g>
 <g class="ctl pad" data-id="B pad7">
 <rect class="face" x="1150.5" y="633" width="73" height="72" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><defs><radialGradient id="lit-B-pad7" r="62%"><stop offset="0" stop-color="#fb8f60"/><stop offset=".55" stop-color="#fb8f60" stop-opacity=".85"/><stop offset="1" stop-color="#a14430"/></radialGradient></defs><rect x="1147.5" y="630" width="79" height="78" rx="7" fill="#fb8f60" opacity=".55" filter="url(#glowBig)"/><rect x="1150.5" y="633" width="73" height="72" rx="4" fill="url(#lit-B-pad7)" stroke="#a14430" stroke-width="1.5"/></g>
 <text class="lbl" x="1216.5" y="699" font-size="11" fill="#cfc6bc" text-anchor="end" font-weight="400">7</text>
 </g>
 <g class="ctl pad" data-id="B pad8">
 <rect class="face" x="1236.5" y="633" width="73" height="72" rx="4" fill="url(#btnBody)" stroke="#3a3836" stroke-width="1.5"/>
+<g class="light"><defs><radialGradient id="lit-B-pad8" r="62%"><stop offset="0" stop-color="#fbb75b"/><stop offset=".55" stop-color="#fbb75b" stop-opacity=".85"/><stop offset="1" stop-color="#9e582a"/></radialGradient></defs><rect x="1233.5" y="630" width="79" height="78" rx="7" fill="#fbb75b" opacity=".55" filter="url(#glowBig)"/><rect x="1236.5" y="633" width="73" height="72" rx="4" fill="url(#lit-B-pad8)" stroke="#9e582a" stroke-width="1.5"/></g>
 <text class="lbl" x="1302.5" y="699" font-size="11" fill="#cfc6bc" text-anchor="end" font-weight="400">8</text>
 </g>
 </svg>

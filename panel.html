@@ -16,9 +16,14 @@ body{margin:0;background:#0b0b0b;color:#c9c9c9;font:14px/1.4 "Helvetica Neue",He
 .ctl.unk:not(.led){opacity:.4}
 .ctl:focus-visible .face,.ctl:focus-visible .ring{stroke:#fff!important;stroke-width:2.5}
 .lbl{pointer-events:none}
-/* lit: kept simple here; the full light overlays come in M2c */
-.ctl.lit .face{stroke:#f0c890;stroke-width:2.5}
-.ctl.lit .ring{stroke:#f0c890}
+/* M2c lights: each control carries its own <g class="light"> on the button's geometry (face_gen.py), shown when lit */
+.light{opacity:0;pointer-events:none;transition:opacity 60ms linear}
+.ctl.lit .light{opacity:1}
+.ctl.play.lit text{fill:#71d182}
+.ctl.cue.lit text,.ctl.sync.lit text{fill:#f4ece4}
+.ctl.pad.lit text{fill:#3a2414}
+.ctl.round.lit:not(.nm) text{fill:#9cc6e0}
+.ctl.led.lit .deck{fill:#f6d7a8}
 #photo{opacity:.55;pointer-events:none;display:none}
 #photo.on{display:inline}
 #info{color:#6d5f55;font-size:12px;margin:8px 4px}

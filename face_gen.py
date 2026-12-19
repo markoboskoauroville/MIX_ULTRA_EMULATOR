@@ -22,8 +22,45 @@ NM_PATH = ("M 26.5625 17.546875 L 26.925781 17.886719 L 67.199219 58.144531 L 67
            "22.496094 14.027344 26.5625 17.546875 Z M 34 50.402344 L 44.398438 59.996094 L 34 69.589844 Z M 62 26.410156 L 62 "
            "45.597656 L 51.601562 36.003906 Z")  # djay Pro's own 'neuralMix' asset (NEURAL_MIX_MARK.md)
 
+# M2c lights, colours sampled from 03.jpeg (19.12.2026): pads = brightest quarter at the centre / along the edge,
+# outlines and rings = most saturated tenth of the border. Every light is a <g class="light"> inside its control,
+# on the same geometry as the button face, so it is centred on it by construction; hidden until the control is .lit.
+PAD_LIT = {  # (centre, edge)
+    "A pad1": ("#fdb45f", "#9d542e"), "A pad2": ("#fdc065", "#a45d31"), "A pad3": ("#fd8f66", "#a44736"),
+    "A pad4": ("#fad17c", "#a07538"), "A pad5": ("#f3cb6e", "#89652c"), "A pad6": ("#fdbb5c", "#9f5b2d"),
+    "A pad7": ("#fc8e60", "#9e4230"), "A pad8": ("#fdbc60", "#a85d2d"),
+    "B pad1": ("#fcb664", "#9b5532"), "B pad2": ("#fdc261", "#a76233"), "B pad3": ("#fd9167", "#a74936"),
+    "B pad4": ("#f6cc79", "#9d7338"), "B pad5": ("#f4cd74", "#8f6a32"), "B pad6": ("#fdbd5f", "#a45d2c"),
+    "B pad7": ("#fb8f60", "#a14430"), "B pad8": ("#fbb75b", "#9e582a"),
+}
+OUTLINE_LIT = {"A sync": "#f5bd6d", "A cue": "#ec6a61", "A play": "#71d182",
+               "B sync": "#f2bc6f", "B cue": "#e96862", "B play": "#6ac67e",
+               "phones 1": "#6892ac", "phones 2": "#537a93", "battery": "#fdb45f"}
+COPPER_LIT = "#f0c890"   # controls 03 does not show lit (shift, mode buttons, knobs, jogs, Neural Mix): a copper glow
+
 out = []
 a = out.append
+
+
+def light_rect(cid, x, y, w, h, rx=4):
+    """The light of a rectangular button: pads glow filled, the rest glow on their outline."""
+    if cid in PAD_LIT:
+        c, e = PAD_LIT[cid]
+        gid = "lit-" + cid.replace(" ", "-")
+        a(f'<g class="light"><defs><radialGradient id="{gid}" r="62%"><stop offset="0" stop-color="{c}"/>'
+          f'<stop offset=".55" stop-color="{c}" stop-opacity=".85"/><stop offset="1" stop-color="{e}"/></radialGradient></defs>'
+          f'<rect x="{x - 3}" y="{y - 3}" width="{w + 6}" height="{h + 6}" rx="{rx + 3}" fill="{c}" opacity=".55" filter="url(#glowBig)"/>'
+          f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="url(#{gid})" stroke="{e}" stroke-width="1.5"/></g>')
+    else:
+        c = OUTLINE_LIT.get(cid, COPPER_LIT)
+        a(f'<g class="light"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="none" stroke="{c}" stroke-width="6" opacity=".7" filter="url(#glow)"/>'
+          f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="none" stroke="{c}" stroke-width="3"/></g>')
+
+
+def light_ring(cid, cx, cy, r, width=3):
+    c = OUTLINE_LIT.get(cid, COPPER_LIT)
+    a(f'<g class="light"><circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{c}" stroke-width="{width * 2.5}" opacity=".7" filter="url(#glow)"/>'
+      f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{c}" stroke-width="{width}"/></g>')
 
 
 def text(x, y, s, size=11, fill=INK, anchor="middle", weight=400, cls="lbl"):
@@ -40,6 +77,7 @@ def knob(cid, cx, cy, r, label=None, ly=None, ticks=11, dot_r=None, silver=False
         a(f'<circle cx="{dot_r * math.cos(ang):.1f}" cy="{dot_r * math.sin(ang):.1f}" r="1.8" fill="{CU}"/>')
     ring = "#d8d8d8" if silver else CU
     a(f'<circle class="ring" r="{r}" fill="url(#knobBody)" stroke="{ring}" stroke-width="3"/>')
+    light_ring(cid, 0, 0, r)
     a(f'<circle r="{r * 0.72:.1f}" fill="url(#knobCap)"/>')
     a(f'<g class="rot"><line x1="0" y1="{-r * 0.15:.1f}" x2="0" y2="{-r + 3}" stroke="{ring if silver else CU2}" stroke-width="3" stroke-linecap="round"/></g>')
     a('</g>')
@@ -64,6 +102,7 @@ def fader_v(cid, x, y0, y1, capw, caph, tick_ys, long_ticks=(), start=0.5):
 def button(cid, x, y, w, h, label=None, cls="btn", fs=12, num=None, stroke=EDGE, sub=None):
     a(f'<g class="ctl {cls}" data-id="{cid}">')
     a(f'<rect class="face" x="{x}" y="{y}" width="{w}" height="{h}" rx="4" fill="url(#btnBody)" stroke="{stroke}" stroke-width="1.5"/>')
+    light_rect(cid, x, y, w, h)
     if label:
         text(x + w / 2, y + h / 2 + fs * 0.36, label, fs)
     if num:
@@ -76,6 +115,7 @@ def button(cid, x, y, w, h, label=None, cls="btn", fs=12, num=None, stroke=EDGE,
 def round_btn(cid, cx, cy, r, label):
     a(f'<g class="ctl round" data-id="{cid}"><circle class="face" cx="{cx}" cy="{cy}" r="{r}" fill="url(#btnBody)" stroke="#000" stroke-width="2"/>'
       f'<circle cx="{cx}" cy="{cy}" r="{r - 2}" fill="none" stroke="{EDGE}" stroke-width="1"/>')
+    light_ring(cid, cx, cy, r - 1, 2.5)
     text(cx, cy + 5, label, 14, weight=600)
     a('</g>')
 
@@ -84,6 +124,7 @@ def jog(cid, cx, cy):
     a(f'<g class="ctl jog" data-id="{cid}" transform="translate({cx} {cy})">')
     a(f'<circle r="171" fill="#141414" stroke="{CU}" stroke-width="3"/>')
     a(f'<circle r="160" fill="url(#platter)"/>')
+    light_ring(cid, 0, 0, 136, 2.5)
     a('<g class="rot">')
     for i in range(0, 360, 6):
         a(f'<line x1="0" y1="-146" x2="0" y2="-158" stroke="#2b2a29" stroke-width="2" transform="rotate({i})"/>')
@@ -121,6 +162,7 @@ a(f'''<defs>
 <linearGradient id="btnBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2928"/><stop offset="1" stop-color="#161616"/></linearGradient>
 <radialGradient id="platter" r="50%"><stop offset="0" stop-color="#1e1e1e"/><stop offset="1" stop-color="#0f0f0f"/></radialGradient>
 <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+<filter id="glowBig" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
 </defs>''')
 # body: two decks, the mixer column, the lower strip
 a(f'<rect width="{W}" height="{H}" rx="14" fill="{BODY}"/>')
@@ -137,7 +179,9 @@ text(72, 62, "djay", 26, fill=CU2, weight=700)
 text(1210, 52, "DJCONTROL MIX ULTRA", 15, fill=CU2, weight=600)
 text(414, 72, "battery", 10)
 text(920, 72, "bluetooth", 10)
-a(f'<g class="ctl led" data-id="battery"><circle cx="417" cy="49" r="4" fill="#e3a63c"/></g>')
+a(f'<g class="ctl led" data-id="battery"><circle cx="417" cy="49" r="4" fill="#7a5a2a"/>'
+  f'<g class="light"><circle cx="417" cy="49" r="9" fill="{OUTLINE_LIT["battery"]}" opacity=".8" filter="url(#glow)"/>'
+  f'<circle cx="417" cy="49" r="4" fill="#fdf9ca"/></g></g>')
 a('<circle cx="927" cy="49" r="4" fill="#cfd8ff"/>')
 text(671, 562, "Hercules", 34, fill=CU, weight=300)
 a(f'<path d="M628 575 h20 M694 575 h20 M652 579 l8 -10 l8 10 z M664 579 l8 -10 l8 10 z M676 579 l8 -10 l8 10 z" stroke="{CU}" fill="{CU}" stroke-width="1.5"/>')
@@ -170,6 +214,7 @@ a(f'<g stroke="{CU}" stroke-width="2.2" fill="none" stroke-linecap="round">'
 for lx, mirror in ((624, 1), (721, -1)):
     a(f'<g fill="{CU}" font-size="13" text-anchor="middle"><text x="{lx}" y="186">&#127908;</text><text x="{lx}" y="204">&#9835;</text><text x="{lx}" y="222">&#9673;</text></g>')
 a(f'<g class="ctl round nm" data-id="neural logo"><circle class="face" cx="672.5" cy="199.5" r="18" fill="#3c3b3a" stroke="{CU}" stroke-width="2.6"/>'
+  f'<g class="light"><circle cx="672.5" cy="199.5" r="18" fill="none" stroke="{COPPER_LIT}" stroke-width="6" opacity=".7" filter="url(#glow)"/></g>'
   f'<path fill="{CU}" fill-rule="evenodd" transform="translate(664 191) scale({17 / 64:.4f}) translate(-16 -16)" d="{NM_PATH}"/></g>')
 
 # volume faders, crossfader
