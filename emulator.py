@@ -75,7 +75,7 @@ def make_handler(emu, port_ref):
             if not self._host_ok():
                 return
             p = self.path.split("?")[0]
-            if p not in ("/press", "/light"):
+            if p not in ("/press", "/light", "/down", "/up", "/set", "/jog", "/deck", "/release_all"):
                 return self._reply(404, {"error": "no such route %s" % p})
             if "application/json" not in (self.headers.get("Content-Type") or ""):
                 return self._reply(415, {"error": "send Content-Type: application/json"})
@@ -90,7 +90,19 @@ def make_handler(emu, port_ref):
                 return self._reply(400, {"error": "body must be a JSON object (max 4 KB)"})
             try:
                 cid = data.get("id")
-                if p == "/press":
+                if p == "/down":
+                    self._reply(200, {"ok": True, "id": cid, **emu.down(cid)})
+                elif p == "/up":
+                    self._reply(200, {"ok": True, "id": cid, **emu.up(cid)})
+                elif p == "/set":
+                    self._reply(200, {"ok": True, "id": cid, **emu.set_value(cid, data.get("value"), bool(data.get("ring")))})
+                elif p == "/jog":
+                    self._reply(200, {"ok": True, "id": cid, **emu.jog(cid, data.get("delta"), bool(data.get("ring")))})
+                elif p == "/deck":
+                    self._reply(200, {"ok": True, **emu.deck(data.get("deck"), data.get("action"), data.get("value"), data.get("hold_ms", 120))})
+                elif p == "/release_all":
+                    self._reply(200, {"ok": True, **emu.release_all()})
+                elif p == "/press":
                     r = emu.press(cid, data.get("hold_ms", 120), data.get("value"), bool(data.get("ring")))
                     self._reply(200, {"ok": True, "id": cid, **r})
                 else:
@@ -142,7 +154,7 @@ def main():
     print("Virtual MIDI port : %s" % core.PORT_NAME)
     print("MIDI in           : %s" % (", ".join(listener.names) if listener else "off (--no-in)"))
     print("Panel             : http://%s:%d/" % (HOST, a.port))
-    print("API               : http://%s:%d/controls  /state  (POST /press, /light)" % (HOST, a.port))
+    print("API               : http://%s:%d/controls  /state  (POST /press /down /up /set /jog /deck /light /release_all)" % (HOST, a.port))
     print("Controls          : %d, no known MIDI number (never sent): %s" % (len(emu.controls), ", ".join(unknown) or "none"))
     print("Ctrl-C to stop.")
     try:

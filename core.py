@@ -157,6 +157,92 @@ class Emulator:
             t.start()
             return {"sent": "note_on", "channel": ch + 1, "number": m["note"], "value": 127}
 
+    # ---- M3: the full API door (separate down/up, set value, jog, deck actions, release all)
+    DECK_BUTTONS = {"play": "play", "cue": "cue", "sync": "sync", "shift": "shift", "hotcue": "hot cue",
+                    "loop": "loop", "fx": "fx", "neuralmix": "neural mix"}
+    DECK_SETS = {"volume": "volume", "tempo": "tempo", "filter": "filter", "high": "high", "mid": "mid", "low": "low"}
+    DECK_LOAD = {"A": "button 1", "B": "button 2"}
+
+    def _note_of(self, cid):
+        self._get(cid)
+        if self.closed:
+            raise Unsendable("emulator is closed")
+        m = self.midi.get(cid, {})
+        if not m.get("known"):
+            raise Unsendable("control %r has no known MIDI number; nothing sent" % cid)
+        if m.get("note") is None:
+            raise BadRequest("control %r has no note: use /set (knob/fader) or /jog" % cid)
+        return m, m.get("note_channel", m["channel"])
+
+    def down(self, cid):
+        """note_on 127 and keep it held (and lit) until up(cid)."""
+        with self.lock:
+            m, ch = self._note_of(cid)
+            self._send(cid, "note_on", ch, m["note"], 127)
+            self.until[cid] = self.clock() + 3600
+            return {"sent": "note_on", "channel": ch + 1, "number": m["note"], "value": 127}
+
+    def up(self, cid):
+        with self.lock:
+            m, ch = self._note_of(cid)
+            self.until[cid] = 0
+            self._release(cid, ch, m["note"])
+            return {"sent": "note_off" if self.release == "note_off" else "note_on0",
+                    "channel": ch + 1, "number": m["note"], "value": 0}
+
+    def set_value(self, cid, value, ring=False):
+        """CC 0-127 on a knob/fader/wheel."""
+        with self.lock:
+            self._get(cid)
+            if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 127:
+                raise BadRequest('"value" must be an integer 0-127')
+            return self.press(cid, 300, value, ring)
+
+    def jog(self, cid, delta, ring=False):
+        """Relative jog turn: delta 1..63 clockwise, -1..-63 counter-clockwise
+        (captured: 1 clockwise, 127 = -1 counter-clockwise; two's complement 7 bit)."""
+        with self.lock:
+            self._get(cid)
+            if self.by_id[cid]["shape"] != "jog":
+                raise BadRequest("control %r is not a jog wheel" % cid)
+            if isinstance(delta, bool) or not isinstance(delta, int) or delta == 0 or not -63 <= delta <= 63:
+                raise BadRequest('"delta" must be a non-zero integer from -63 to 63')
+            return self.press(cid, 150, delta % 128, ring)
+
+    def _deck_id(self, deck, part):
+        d = str(deck).upper()
+        if d not in ("A", "B"):
+            raise BadRequest('"deck" must be "A" or "B"')
+        return d + " " + part
+
+    def deck(self, deck, action, value=None, hold_ms=120):
+        """High-level: action play|cue|sync|shift|hotcue|loop|fx|neuralmix|load|pad1..pad8 (press),
+        volume|tempo|filter|high|mid|low (value 0-127), jog (value = delta)."""
+        a = str(action).lower().replace(" ", "").replace("_", "")
+        if a in self.DECK_BUTTONS:
+            return self.press(self._deck_id(deck, self.DECK_BUTTONS[a]), hold_ms)
+        if a == "load":
+            self._deck_id(deck, "x")
+            return self.press(self.DECK_LOAD[str(deck).upper()], hold_ms)
+        if a.startswith("pad") and a[3:].isdigit() and 1 <= int(a[3:]) <= 8:
+            return self.press(self._deck_id(deck, a), hold_ms)
+        if a in self.DECK_SETS:
+            return self.set_value(self._deck_id(deck, self.DECK_SETS[a]), value)
+        if a == "jog":
+            return self.jog(self._deck_id(deck, "jog"), value)
+        raise BadRequest("unknown deck action %r; valid: %s" % (action, ", ".join(
+            sorted(list(self.DECK_BUTTONS) + ["load", "pad1..pad8", "jog"] + list(self.DECK_SETS)))))
+
+    def release_all(self):
+        """Note_off for every held note (a stuck-note rescue); lights end."""
+        with self.lock:
+            n = 0
+            for (ch, note) in list(self.held):
+                self._send("(release_all)", "note_off", ch, note, 0)
+                n += 1
+            self.until.clear()
+            return {"released": n}
+
     def _lit_for(self, cid, hold_ms):
         self.until[cid] = max(self.until.get(cid, 0), self.clock() + hold_ms / 1000.0)
 
