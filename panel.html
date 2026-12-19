@@ -7,128 +7,130 @@
 *{box-sizing:border-box}
 body{margin:0;background:#0b0b0b;color:#c9c9c9;font:14px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif}
 #stage{padding:8px 8px 0;overflow-x:hidden}
-#wrap{position:relative;margin:0 auto;overflow:hidden}
-#scaler{width:1337px;height:736px;transform-origin:0 0;position:relative}
-/* the panel IS the picture: base face 01.jpeg, every control a slice of it */
-#panel{width:1337px;height:736px;background:url("/face/01.jpeg") 0 0 no-repeat;position:relative;
- box-shadow:0 10px 40px #000}
-.s{position:absolute;background-image:url("/face/01.jpeg");background-repeat:no-repeat;
- cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-.s.swap.lit{background-image:url("/face/03.jpeg")}
-.s.f.lit{filter:brightness(1.35) saturate(1.25)}
-.s:focus-visible{outline:3px solid #fff;outline-offset:-3px}
-.unk{opacity:.4;cursor:not-allowed!important}
+#wrap{position:relative;margin:0 auto;max-width:1337px}
+/* the face is one vector SVG (face/face.svg, made by face_gen.py); every control is its own <g class="ctl"> */
+#wrap svg{display:block;width:100%;height:auto;box-shadow:0 10px 40px #000;border-radius:14px;
+ user-select:none;-webkit-user-select:none;touch-action:none}
+.ctl{cursor:pointer;outline:none}
+.ctl.led,.ctl.unk{cursor:not-allowed}
+.ctl.unk:not(.led){opacity:.4}
+.ctl:focus-visible .face,.ctl:focus-visible .ring{stroke:#fff!important;stroke-width:2.5}
+.lbl{pointer-events:none}
+/* lit: kept simple here; the full light overlays come in M2c */
+.ctl.lit .face{stroke:#f0c890;stroke-width:2.5}
+.ctl.lit .ring{stroke:#f0c890}
+#photo{opacity:.55;pointer-events:none;display:none}
+#photo.on{display:inline}
 #info{color:#6d5f55;font-size:12px;margin:8px 4px}
 #dbg{margin:0 4px 20px;color:#6d5f55}
 #dbg summary{cursor:pointer;font-size:12px}
 #log{max-height:14em;overflow:auto;white-space:pre;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace}
 </style></head><body>
 <div id="stage">
-<div id="wrap"><div id="scaler"><div id="panel"></div></div></div>
+<div id="wrap"></div>
 <p id="info">loading…</p>
 <details id="dbg"><summary>debug log</summary><pre id="log">no messages yet</pre></details>
 </div>
 <script>
 "use strict";
-// box table from PLAN_PANEL_SLICES.md — [x, y, w, h, swap|f] on the 1337x736 face
-const BOXES={
-"A tempo":[32,95,76,285,"f"],"A jog":[125,65,335,335,"f"],"button 1":[610,34,32,32,"f"],"button 2":[707,34,32,32,"f"],
-"A high":[505,33,78,86,"f"],"A mid":[505,130,78,86,"f"],"A low":[505,240,78,86,"f"],"browser":[635,70,70,86,"f"],
-"master":[635,240,70,86,"f"],"A filter":[505,345,85,90,"f"],"phones 1":[612,362,30,50,"swap"],"phones 2":[707,362,30,50,"swap"],
-"B high":[765,33,78,86,"f"],"B mid":[765,130,78,86,"f"],"B low":[765,240,78,86,"f"],"B filter":[765,345,85,90,"f"],
-"B tempo":[1235,95,80,285,"f"],"B jog":[880,65,335,335,"f"],
-"A shift":[35,502,75,30,"swap"],"A sync":[35,548,75,28,"swap"],"A cue":[35,583,80,45,"swap"],"A play":[35,650,80,48,"swap"],
-"A hot-cue":[130,502,78,28,"f"],"A loop":[218,502,78,28,"f"],"A fx":[305,502,75,28,"f"],"A neural mix":[390,502,75,28,"f"],
-"A pad1":[130,552,78,62,"swap"],"A pad2":[218,552,78,62,"swap"],"A pad3":[305,552,78,62,"swap"],"A pad4":[390,552,78,62,"swap"],
-"A pad5":[130,630,78,70,"swap"],"A pad6":[218,630,78,70,"swap"],"A pad7":[305,630,78,70,"swap"],"A pad8":[390,630,78,70,"swap"],
-"A volume":[512,458,76,168,"f"],"B volume":[762,458,76,168,"f"],"crossfader":[600,632,125,80,"f"],
-"B shift":[888,502,75,30,"swap"],"B sync":[888,548,75,28,"swap"],"B cue":[888,583,80,45,"swap"],"B play":[888,650,80,48,"swap"],
-"B hot-cue":[985,502,78,28,"f"],"B loop":[1072,502,78,28,"f"],"B fx":[1160,502,75,28,"f"],"B neural mix":[1245,502,75,28,"f"],
-"B pad1":[985,552,78,62,"swap"],"B pad2":[1072,552,78,62,"swap"],"B pad3":[1160,552,78,62,"swap"],"B pad4":[1245,552,78,62,"swap"],
-"B pad5":[985,630,78,70,"swap"],"B pad6":[1072,630,78,70,"swap"],"B pad7":[1160,630,78,70,"swap"],"B pad8":[1245,630,78,70,"swap"]
-};
-const panel=document.getElementById("panel"),wrap=document.getElementById("wrap"),scaler=document.getElementById("scaler"),
- logEl=document.getElementById("log"),info=document.getElementById("info");
-const els={};let CTL={},UNKNOWN=[];
+const wrap=document.getElementById("wrap"),logEl=document.getElementById("log"),info=document.getElementById("info");
+const NS="http://www.w3.org/2000/svg";
+const els={},VAL={};let CTL={},UNKNOWN=[],svg,photo,photoKey="O: photo overlay off";
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-new Image().src="/face/03.jpeg";                      // preload the lit face so swaps never flash
-function fit(){const s=Math.min(1,(document.documentElement.clientWidth-16)/1337);
- scaler.style.transform="scale("+s+")";wrap.style.width=Math.round(1337*s)+"px";wrap.style.height=Math.round(736*s)+"px";}
-addEventListener("resize",fit);fit();
-for(const id in BOXES){const[x,y,w,h,kind]=BOXES[id];
- const d=document.createElement("div");
- d.className="s "+kind;d.dataset.id=id;d.tabIndex=0;d.setAttribute("aria-label",id);
- d.style.left=x+"px";d.style.top=y+"px";d.style.width=w+"px";d.style.height=h+"px";
- d.style.backgroundPosition="-"+x+"px -"+y+"px";
- panel.appendChild(d);}
 async function api(path,body){
   const r=await fetch(path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:undefined);
   return r.json();
 }
-const VAL={};                                  // last value sent per continuous control (0..1), keyboard base
 const isCont=c=>c.cc!==undefined&&(c.shape==="knob"||c.shape.startsWith("fader"));
+// draw a value 0..1 on its control: knob turns -135..+135 deg, fader cap slides along data-travel
+function draw(id,v){
+  const g=els[id];if(!g)return;
+  const rot=g.querySelector(":scope>.rot"),cap=g.querySelector(".cap");
+  if(rot&&g.classList.contains("knob"))rot.setAttribute("transform","rotate("+(-135+270*v).toFixed(1)+")");
+  if(cap){const t=g.dataset.travel.split(" ").map(Number);
+    cap.setAttribute("transform","translate("+(t[0]+(t[2]-t[0])*v).toFixed(1)+" "+(t[1]+(t[3]-t[1])*v).toFixed(1)+")");}
+  g.setAttribute("aria-valuenow",Math.round(v*127));
+}
+let pending={};                                    // one /press per control per animation frame while dragging
 function sendVal(c,v){
-  v=clamp(v,0,1);VAL[c.id]=v;
-  const e=el(c);if(e)e.setAttribute("aria-valuenow",Math.round(v*127));
-  api("/press",{id:c.id,value:Math.round(v*127),hold_ms:330});
+  v=clamp(v,0,1);if(Math.round(v*127)===Math.round((VAL[c.id]??-1)*127)){VAL[c.id]=v;draw(c.id,v);return}
+  VAL[c.id]=v;draw(c.id,v);
+  if(!pending[c.id]){pending[c.id]=1;requestAnimationFrame(()=>{delete pending[c.id];
+    api("/press",{id:c.id,value:Math.round(VAL[c.id]*127),hold_ms:330})})}
 }
-function act(c,ev){
-  if(!c||!c.known)return;
-  if(isCont(c)){
-    const rc=ev&&ev.currentTarget?ev.currentTarget.getBoundingClientRect():null;
-    let v=VAL[c.id]!==undefined?VAL[c.id]:0.5;
-    if(rc)v=c.shape==="fader-v"?1-(ev.clientY-rc.top)/rc.height:(ev.clientX-rc.left)/rc.width;
-    sendVal(c,v);
-  }else if(c.note!==undefined)api("/press",{id:c.id,hold_ms:150});
-  else api("/press",{id:c.id,value:127,hold_ms:200});
+function press(c){if(c.note!==undefined)api("/press",{id:c.id,hold_ms:150});else api("/press",{id:c.id,value:127,hold_ms:200})}
+// svg coordinates of a pointer event
+function pt(ev){const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+function faderVal(g,ev){const t=g.dataset.travel.split(" ").map(Number),p=pt(ev);
+  const dx=t[2]-t[0],dy=t[3]-t[1];return((p.x-t[0])*dx+(p.y-t[1])*dy)/(dx*dx+dy*dy)}
+function startDrag(c,g,ev){
+  ev.preventDefault();
+  if(g.classList.contains("fader")){
+    sendVal(c,faderVal(g,ev));
+    track(m=>sendVal(c,faderVal(g,m)));
+  }else if(g.classList.contains("knob")){              // knob: drag up/down, 200 px = full turn
+    const y0=ev.clientY,v0=VAL[c.id]??0.5;
+    track(m=>sendVal(c,v0+(y0-m.clientY)/200));
+  }else if(g.classList.contains("jog")){               // jog: touch note on down, turn by angle
+    press(c);
+    const rot=g.querySelector(".rot"),ctr=g.transform.baseVal.consolidate().matrix;
+    const ang=m=>{const p=pt(m);return Math.atan2(p.y-ctr.f,p.x-ctr.e)*180/Math.PI};
+    let last=ang(ev),turn=VAL[c.id+"#a"]||0;
+    track(m=>{const a=ang(m);let d=a-last;if(d>180)d-=360;if(d<-180)d+=360;last=a;turn+=d;VAL[c.id+"#a"]=turn;
+      rot.setAttribute("transform","rotate("+turn.toFixed(1)+")");
+      if(Math.abs(d)>=1)api("/press",{id:c.id,value:d>0?1:127,hold_ms:0})});
+  }else press(c);
 }
-function el(c){return document.querySelector('[data-id="'+c.id+'"]')}
+function track(move){
+  const up=()=>{removeEventListener("pointermove",move);removeEventListener("pointerup",up);removeEventListener("pointercancel",up)};
+  addEventListener("pointermove",move);addEventListener("pointerup",up);addEventListener("pointercancel",up);
+}
 async function init(){
+  wrap.innerHTML=await (await fetch("/face/face.svg")).text();
+  svg=wrap.querySelector("svg");
+  // the photograph as a hidden overlay, key O, so anyone can check the vector against picture 01
+  photo=document.createElementNS(NS,"image");photo.id="photo";photo.setAttribute("href","/face/01.jpeg");
+  photo.setAttribute("width","1337");photo.setAttribute("height","736");svg.appendChild(photo);
+  addEventListener("keydown",ev=>{if((ev.key==="o"||ev.key==="O")&&!ev.metaKey&&!ev.ctrlKey){
+    photo.classList.toggle("on");photoKey="O: photo overlay "+(photo.classList.contains("on")?"on":"off")}});
   const ctl=await api("/controls");
   for(const c of ctl){
     CTL[c.id]=c;
-    const e=el(c);
-    if(!e)continue;
-    els[c.id]=e;
-    e.title=c.id+(c.known?(" · ch"+c.channel+(c.note!==undefined?" note "+c.note:"")+(c.cc!==undefined?" cc "+c.cc:"")):" · no known MIDI number");
-    if(!c.known)e.classList.add("unk");
-    e.setAttribute("role",isCont(c)?"slider":"button");
-    if(isCont(c)){e.setAttribute("aria-valuemin","0");e.setAttribute("aria-valuemax","127")}
+    const g=svg.querySelector('.ctl[data-id="'+CSS.escape(c.id)+'"]');
+    if(!g)continue;
+    els[c.id]=g;
+    const t=document.createElementNS(NS,"title");
+    t.textContent=c.id+(c.known?(" · ch"+c.channel+(c.note!==undefined?" note "+c.note:"")+(c.cc!==undefined?" cc "+c.cc:"")):" · no known MIDI number");
+    g.prepend(t);
+    if(!c.known)g.classList.add("unk");
+    g.setAttribute("aria-label",c.id);
+    if(c.shape!=="led"&&c.shape!=="text")g.setAttribute("tabindex","0");
+    g.setAttribute("role",isCont(c)?"slider":"button");
+    if(isCont(c)){g.setAttribute("aria-valuemin","0");g.setAttribute("aria-valuemax","127");
+      VAL[c.id]=g.dataset.start!==undefined?+g.dataset.start:0.5;draw(c.id,VAL[c.id])}
   }
   UNKNOWN=ctl.filter(c=>!c.known).map(c=>c.id);
-  panel.addEventListener("pointerdown",ev=>{
-    const e=ev.target.closest("[data-id]");
-    if(!e)return;
-    const c=CTL[e.dataset.id];
-    if(!c||!c.known)return;
-    act(c,{currentTarget:e,clientX:ev.clientX,clientY:ev.clientY});
-    if(isCont(c)){
-      const move=m=>act(c,{currentTarget:e,clientX:m.clientX,clientY:m.clientY});
-      const up=()=>{window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",up)};
-      window.addEventListener("pointermove",move);window.addEventListener("pointerup",up);
-    }
+  svg.addEventListener("pointerdown",ev=>{
+    const g=ev.target.closest(".ctl");if(!g)return;
+    const c=CTL[g.dataset.id];if(!c||!c.known)return;
+    g.focus();startDrag(c,g,ev);
   });
   // keyboard: Tab reaches every control; Enter/Space presses it; arrows move knobs and faders
-  panel.addEventListener("keydown",ev=>{
-    const e=ev.target.closest("[data-id]");
-    if(!e)return;
-    const c=CTL[e.dataset.id];
-    if(!c||!c.known)return;
+  svg.addEventListener("keydown",ev=>{
+    const g=ev.target.closest(".ctl");if(!g)return;
+    const c=CTL[g.dataset.id];if(!c||!c.known)return;
     const k=ev.key;
-    if(k==="Enter"||k===" "){ev.preventDefault();act(c,{currentTarget:e});return}
+    if(k==="Enter"||k===" "){ev.preventDefault();isCont(c)?sendVal(c,VAL[c.id]??0.5):press(c);return}
     if(!isCont(c))return;
-    const step=ev.shiftKey?0.25:0.05;
-    let v=VAL[c.id]!==undefined?VAL[c.id]:0.5;
+    const step=ev.shiftKey?0.25:0.05;let v=VAL[c.id]??0.5;
     if(k==="ArrowRight"||k==="ArrowUp")v+=step;
     else if(k==="ArrowLeft"||k==="ArrowDown")v-=step;
-    else if(k==="PageUp")v+=0.25;
-    else if(k==="PageDown")v-=0.25;
-    else if(k==="Home")v=0;
-    else if(k==="End")v=1;
-    else return;
-    ev.preventDefault();
-    sendVal(c,v);
+    else if(k==="PageUp")v+=0.25;else if(k==="PageDown")v-=0.25;
+    else if(k==="Home")v=0;else if(k==="End")v=1;else return;
+    ev.preventDefault();sendVal(c,v);
   });
+  const missing=ctl.filter(c=>!els[c.id]).map(c=>c.id);
+  if(missing.length)console.warn("controls without a face element:",missing);
 }
 function fmt(m){return m.time+"  "+m.type.padEnd(15)+" ch"+m.channel+" #"+String(m.number).padStart(3)+" = "+String(m.value).padStart(3)+"  "+m.id}
 let busy=false;
@@ -137,7 +139,7 @@ async function poll(){
     const s=await api("/state"),lit=new Set(s.lit);
     for(const id in els)els[id].classList.toggle("lit",lit.has(id));
     logEl.textContent=s.messages.slice().reverse().map(fmt).join("\n")||"no messages yet";
-    info.textContent="MIDI out: "+s.port+" · in: "+((s.listen||[]).length)+" · unknown: "+(UNKNOWN.join(", ")||"none");
+    info.textContent="MIDI out: "+s.port+" · in: "+((s.listen||[]).length)+" · unknown: "+(UNKNOWN.join(", ")||"none")+" · "+photoKey;
   }catch(e){info.textContent="emulator not reachable"}busy=false}
   setTimeout(poll,100);
 }

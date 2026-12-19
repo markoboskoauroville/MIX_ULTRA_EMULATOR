@@ -55,8 +55,9 @@ def make_handler(emu, port_ref):
                 self._reply(200, (HERE / "favicon.png").read_bytes(), "image/png")
             elif p.startswith("/face/"):
                 name = p[len("/face/"):]
-                if name in ("01.jpeg", "03.jpeg"):      # whitelist: only the two panel faces
-                    self._reply(200, (HERE / "face" / name).read_bytes(), "image/jpeg")
+                kinds = {"01.jpeg": "image/jpeg", "03.jpeg": "image/jpeg", "face.svg": "image/svg+xml"}
+                if name in kinds:                        # whitelist: the two photographs and the vector face
+                    self._reply(200, (HERE / "face" / name).read_bytes(), kinds[name])
                 else:
                     self._reply(404, {"error": "no such face %r" % name})
             elif p == "/controls":
