@@ -2,7 +2,7 @@
 """Hercules DJControl Mix Ultra emulator: virtual MIDI port + HTTP API + browser panel.
 
 python3 emulator.py [--port 8851] [--release note_off|note_on0] [--no-in]
-Sends only to its own virtual port "DJControl Mix Ultra (emulator)"; listens (inputs only)
+Sends only to its own virtual port "DJControl Mix Ultra (emulator)" (--name web: "DJControl Mix Ultra (web)"); listens (inputs only)
 on that port plus every connected MIDI port, so external presses light the panel.
 """
 import argparse
@@ -131,7 +131,10 @@ def main():
                     help="note_on0 = release as note_on velocity 0, like the real unit")
     ap.add_argument("--no-in", action="store_true",
                     help="do not listen on MIDI inputs (send only)")
+    ap.add_argument("--name", choices=sorted(core.PORT_NAMES), default="emulator",
+                    help="MIDI device name: emulator = 'DJControl Mix Ultra (emulator)' (default), web = 'DJControl Mix Ultra (web)'")
     a = ap.parse_args()
+    core.use_name(a.name)
     sys.stdout.reconfigure(line_buffering=True)
     signal.signal(signal.SIGTERM, signal.default_int_handler)   # kill/launchd stop = same clean exit as Ctrl-C
     try:

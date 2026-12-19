@@ -6,7 +6,9 @@ from collections import deque
 
 import midimap
 
-PORT_NAME = "DJControl Mix Ultra (emulator)"
+PORT_NAMES = {"web": "DJControl Mix Ultra (web)",            # M5c 19.12.2026: the web device; the app is "(app)"
+              "emulator": "DJControl Mix Ultra (emulator)"}  # the old name, kept as fallback (--name emulator)
+PORT_NAME = PORT_NAMES["emulator"]   # default stays the old name until djay is proven to react (M5c/M4b)
 ECHO_WINDOW = 0.25          # s: an inbound identical to our own send inside this window is our echo
 IN_LIGHT_S = 0.4            # s a knob/fader CC flashes on the panel
 IN_HOLD_S = 5.0             # s cap for a held inbound note (cleared by its note_off)
@@ -24,12 +26,20 @@ class Unsendable(Exception):
     pass
 
 
-def open_virtual_port(name=PORT_NAME):
-    """Create our own virtual output. Never opens a real device: only virtual=True, fixed name."""
+def use_name(key):
+    """Choose the device name before the port opens: "web" (default) or "emulator" (old name)."""
+    global PORT_NAME
+    PORT_NAME = PORT_NAMES[key]
+    return PORT_NAME
+
+
+def open_virtual_port(name=None):
+    """Create our own virtual output. Never opens a real device: only virtual=True, fixed names."""
     import mido
     mido.set_backend("mido.backends.rtmidi")
-    if name != PORT_NAME:
-        raise ValueError("refusing to open any port but " + PORT_NAME)
+    name = name or PORT_NAME
+    if name not in PORT_NAMES.values():
+        raise ValueError("refusing to open any port but " + " or ".join(PORT_NAMES.values()))
     return mido.open_output(name, virtual=True)
 
 
